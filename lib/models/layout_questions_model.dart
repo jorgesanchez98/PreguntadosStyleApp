@@ -54,8 +54,7 @@ final layOutQuestionsList = [
       const LayOutOption(text: "mainAxisSize", isCorrect: false),
     ],
     id: 0,
-    correctAnswer:
-        const LayOutOption(text: "MainAxisAlignment", isCorrect: true),
+    correctAnswer: const LayOutOption(text: "MainAxisAlignment", isCorrect: true),
   ),
   LayOutQuestion(
     text:

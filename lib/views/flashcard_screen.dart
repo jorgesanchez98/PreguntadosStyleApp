@@ -74,7 +74,7 @@ class _NewCardState extends State<NewCard> {
                 child: AppinioSwiper(
                   padding: const EdgeInsets.all(10),
                   loop: true,
-                  backgroundCardsCount: 2,
+                  backgroundCardsCount: 3,
                   swipeOptions: const AppinioSwipeOptions.all(),
                   unlimitedUnswipe: true,
                   controller: controller,
@@ -87,7 +87,7 @@ class _NewCardState extends State<NewCard> {
                     return FlipCardsWidget(
                       bgColor: cardColor,
                       cardsLenght: randomQuestions.length,
-                      currentIndex: index + 1,
+                      currentIndex: index + 10,
                       answer: cardIndex.correctAnswer.text,
                       question: cardIndex.text,
                       currentTopic: widget.topicName,

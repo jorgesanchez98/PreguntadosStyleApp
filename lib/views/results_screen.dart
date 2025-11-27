@@ -16,7 +16,7 @@ class ResultsScreen extends StatelessWidget {
     const Color bgColor3 = Color(0xFF5170FD);
     print(score);
     print(totalQuestions);
-    final double percentageScore = (score / totalQuestions) * 100;
+    final double percentageScore = score * 100;
     final int roundedPercentageScore = percentageScore.round();
     const Color cardColor = Color(0xFF4993FA);
     return WillPopScope(
@@ -50,7 +50,7 @@ class ResultsScreen extends StatelessWidget {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: "Results On Your ",
+                      text: "Tus resultados ",
                       style:
                           Theme.of(context).textTheme.headlineSmall!.copyWith(
                                 color: Colors.white,
@@ -58,17 +58,6 @@ class ResultsScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w400,
                               ),
                     ),
-                    for (var i = 0; i < "Riddles!!!".length; i++) ...[
-                      TextSpan(
-                        text: "Riddles!!!"[i],
-                        style:
-                            Theme.of(context).textTheme.headlineSmall!.copyWith(
-                                  fontSize: 18 + i.toDouble(),
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                      ),
-                    ]
                   ],
                 ),
               ),

@@ -38,23 +38,22 @@ class ResultsCard extends StatelessWidget {
                         text: TextSpan(
                           children: [
                             for (var ii = 0;
-                                ii < "Congratulations!,".length;
+                                ii < "Felicidades!,".length;
                                 ii++) ...[
                               TextSpan(
-                                text: "Congratulations!,"[ii],
+                                text: "Felicidades!,"[ii],
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodyMedium!
-                                    .copyWith(fontSize: 12 + ii.toDouble()),
+                                    .copyWith(fontSize: 12),
                               ),
                             ],
-                            //m'adamfo(Twi) - my friend
                             TextSpan(
-                              text: "  m'adamfo\n You Scored  \n",
+                              text: "  Nena\n Tu puntuación:  \n",
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                             TextSpan(
-                              text: "$roundedPercentageScore%",
+                              text: "$roundedPercentageScore",
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyLarge!
@@ -75,7 +74,7 @@ class ResultsCard extends StatelessWidget {
                     child: Center(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 25),
-                        child: roundedPercentageScore >= 75
+                        child: roundedPercentageScore >= 300
                             ? Column(
                                 children: [
                                   Text(

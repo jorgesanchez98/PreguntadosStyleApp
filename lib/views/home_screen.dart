@@ -1,14 +1,25 @@
 import 'package:flashcards_quiz/models/flutter_topics_model.dart';
 import 'package:flashcards_quiz/views/flashcard_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'dart:math';
+import 'package:flashcards_quiz/views/quiz_screen.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const Color bgColor = Color(0xFF4993FA);
-    const Color bgColor3 = Color(0xFF5170FD);
+    const Color bgColor = Color(0xFF5170FD);
+    const Color bgColor3 = Color(0x00000000);
+
+    Map<dynamic, dynamic> randomQuestionsMap =
+        getRandomQuestionsAndOptions(flutterTopicsList[0].topicQuestions, 4);
+    
+    List<dynamic> randomQuestions = randomQuestionsMap.keys.toList();
+    dynamic randomOptions = randomQuestionsMap.values.toList();
+
     return Scaffold(
       backgroundColor: bgColor3,
       body: SafeArea(
@@ -30,7 +41,7 @@ class HomePage extends StatelessWidget {
                     )
                   ],
                 ),
-                child: Image.asset("assets/dash.png"),
+                child: Image.asset("assets/cfe-logo.png"),
               ),
               const SizedBox(
                 height: 10,
@@ -40,27 +51,14 @@ class HomePage extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: "Flutter ",
+                        text: "- ",
                         style:
                             Theme.of(context).textTheme.headlineSmall!.copyWith(
                                   fontSize: 21,
-                                  color: Colors.white,
+                                  color: Colors.black,
                                   fontWeight: FontWeight.w400,
                                 ),
                       ),
-                      for (var i = 0; i < "Riddles!!!".length; i++) ...[
-                        TextSpan(
-                          text: "Riddles!!!"[i],
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall!
-                              .copyWith(
-                                fontSize: 21 + i.toDouble(),
-                                color: Colors.white,
-                                fontWeight: FontWeight.w400,
-                              ),
-                        ),
-                      ]
                     ],
                   ),
                 ),
@@ -85,19 +83,32 @@ class HomePage extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
+                          builder: (context) => QuizScreen(
+                            questionlenght: randomQuestions,
+                            optionsList: randomOptions,
+                            topicType: flutterTopicsList[0].topicName,
+                          ),
+                        ),
+                      );
+
+                      /*
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
                           builder: (context) => NewCard(
                             typeOfTopic: topicsData.topicQuestions,
                             topicName: topicsData.topicName,
                           ),
                         ),
                       );
+                      */
                       print(topicsData.topicName);
                     },
                     child: Card(
                       color: bgColor,
                       elevation: 10,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(100),
                       ),
                       child: Center(
                         child: Column(
@@ -138,3 +149,29 @@ class HomePage extends StatelessWidget {
     );
   }
 }
+
+Map<dynamic, dynamic> getRandomQuestionsAndOptions(
+  List<dynamic> allQuestions,
+  int count,
+) {
+  final randomQuestions = <dynamic>[];
+  final randomOptions = <dynamic>[];
+  final random = Random();
+
+  if (count >= allQuestions.length) {
+    count = allQuestions.length;
+  }
+
+  while (randomQuestions.length < count) {
+    final randomIndex = random.nextInt(allQuestions.length);
+    final selectedQuestion = allQuestions[randomIndex];
+
+    if (!randomQuestions.contains(selectedQuestion)) {
+      randomQuestions.add(selectedQuestion);
+      randomOptions.add(selectedQuestion.options);
+    }
+  }
+
+  return Map.fromIterables(randomQuestions, randomOptions);
+}
+
