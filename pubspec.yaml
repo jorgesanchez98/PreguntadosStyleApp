@@ -38,6 +38,7 @@ dependencies:
   flip_card: ^0.7.0
   appinio_swiper: ^2.0.2
   supabase_flutter: ^2.5.0
+  flutter_dotenv: ^6.0.0
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +71,7 @@ flutter:
     - assets/sad.png
     - assets/trophy-svgrepo-com.svg
     - assets/trophy.png
+    - assets/.env
 
 
   #   - images/a_dot_ham.jpeg

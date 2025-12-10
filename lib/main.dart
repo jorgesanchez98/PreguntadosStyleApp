@@ -1,20 +1,28 @@
+// /lib/main.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'dart:io' show Platform;
 import 'auth/splash_screen.dart';
-
-const String SUPABASE_URL = 'https://tgqlrwunacqylgtdvcfi.supabase.co'; // <- replace if different
-const String SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRncWxyd3VuYWNxeWxndGR2Y2ZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0OTk1NDksImV4cCI6MjA3OTA3NTU0OX0.DdDwsm5rvAA57nxKSUy1C_30iNqZ4sOOWSPhNAoJXro'; // <- replace with your anon key
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Load .env differently for web vs mobile
+  if (const bool.fromEnvironment('dart.library.js_util')) {
+    // Web build → load from assets folder
+    await dotenv.load(fileName: "assets/.env");
+  } else {
+    // Mobile/desktop → load from project root
+    await dotenv.load(fileName: ".env");
+  }
+
   await Supabase.initialize(
-    url: SUPABASE_URL,
-    anonKey: SUPABASE_ANON_KEY,
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
 
-  // Lock orientation (optional)
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
