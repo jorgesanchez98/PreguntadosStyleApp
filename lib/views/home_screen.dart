@@ -1,148 +1,98 @@
-import 'package:flashcards_quiz/models/flutter_topics_model.dart';
-import 'package:flashcards_quiz/views/flashcard_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
+// lib/views/home_screen.dart
 import 'package:flutter/material.dart';
 import 'dart:math';
-import 'package:flashcards_quiz/views/quiz_screen.dart';
 
-class HomePage extends StatelessWidget {
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../repositories/quiz_repository.dart';
+import '../models/quiz_models.dart';
+import './quiz_screen.dart';
+import '../auth/login_page.dart';
+
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final QuizRepository repo = QuizRepository();
+  late Future<List<CategoryModel>> _categoriesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoriesFuture = repo.getCategories();
+  }
 
   @override
   Widget build(BuildContext context) {
     const Color bgColor = Color(0xFF5170FD);
     const Color bgColor3 = Color(0x00000000);
 
-    Map<dynamic, dynamic> randomQuestionsMap =
-        getRandomQuestionsAndOptions(flutterTopicsList[0].topicQuestions, 4);
-    
-    List<dynamic> randomQuestions = randomQuestionsMap.keys.toList();
-    dynamic randomOptions = randomQuestionsMap.values.toList();
-
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('CFE Quiz'),
+      ),
       backgroundColor: bgColor3,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.only(top: 0, left: 15, right: 15),
-          child: ListView(
-            physics: const BouncingScrollPhysics(),
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: bgColor3,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.24),
-                      blurRadius: 20.0,
-                      offset: const Offset(0.0, 10.0),
-                      spreadRadius: -10,
-                      blurStyle: BlurStyle.outer,
-                    )
-                  ],
-                ),
-                child: Image.asset("assets/cfe-logo.png"),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              Center(
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: "- ",
-                        style:
-                            Theme.of(context).textTheme.headlineSmall!.copyWith(
-                                  fontSize: 21,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              GridView.builder(
+          padding: const EdgeInsets.only(top: 8, left: 12, right: 12),
+          child: FutureBuilder<List<CategoryModel>>(
+            future: _categoriesFuture,
+            builder: (context, snap) {
+              if (snap.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (snap.hasError) {
+                return Center(child: Text('Error: ${snap.error}'));
+              }
+
+              final categories = snap.data ?? [];
+
+              if (categories.isEmpty) {
+                return const Center(child: Text('No categories found'));
+              }
+
+              // Grid with 2 columns — visually similar to old Home screen
+              return GridView.builder(
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
                   childAspectRatio: 0.85,
                 ),
-                shrinkWrap: true,
-                physics: const BouncingScrollPhysics(),
-                itemCount: flutterTopicsList.length,
+                itemCount: categories.length,
                 itemBuilder: (context, index) {
-                  final topicsData = flutterTopicsList[index];
-                  return GestureDetector(
-                    onTap: () {
+                  final c = categories[index];
+                  return CategoryCard(
+                    name: c.name,
+                    onTap: () async {
+                      // fetch questions for this category
+                      final questions = await repo.getQuestionsByCategory(c.id);
+
+                      // Build optionsList exactly as your QuizScreen expects:
+                      // a list of list-of-options (QuizOption objects)
+                      final optionsList = questions.map((q) => q.options).toList();
+
+                      // Navigate to your existing QuizScreen
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => QuizScreen(
-                            questionlenght: randomQuestions,
-                            optionsList: randomOptions,
-                            topicType: flutterTopicsList[0].topicName,
+                            questionlenght: questions,
+                            optionsList: optionsList,
+                            topicType: c.name,
                           ),
                         ),
                       );
-
-                      /*
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => NewCard(
-                            typeOfTopic: topicsData.topicQuestions,
-                            topicName: topicsData.topicName,
-                          ),
-                        ),
-                      );
-                      */
-                      print(topicsData.topicName);
                     },
-                    child: Card(
-                      color: bgColor,
-                      elevation: 10,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(100),
-                      ),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              topicsData.topicIcon,
-                              color: Colors.white,
-                              size: 55,
-                            ),
-                            const SizedBox(
-                              height: 15,
-                            ),
-                            Text(
-                              topicsData.topicName,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall!
-                                  .copyWith(
-                                    fontSize: 18,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w300,
-                                  ),
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
                   );
                 },
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -150,28 +100,38 @@ class HomePage extends StatelessWidget {
   }
 }
 
-Map<dynamic, dynamic> getRandomQuestionsAndOptions(
-  List<dynamic> allQuestions,
-  int count,
-) {
-  final randomQuestions = <dynamic>[];
-  final randomOptions = <dynamic>[];
-  final random = Random();
+class CategoryCard extends StatelessWidget {
+  final String name;
+  final VoidCallback onTap;
 
-  if (count >= allQuestions.length) {
-    count = allQuestions.length;
+  const CategoryCard({super.key, required this.name, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    const Color bgColor = Color(0xFF5170FD);
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
+        color: bgColor,
+        elevation: 10,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              name,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                    fontSize: 18,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w400,
+                  ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
-
-  while (randomQuestions.length < count) {
-    final randomIndex = random.nextInt(allQuestions.length);
-    final selectedQuestion = allQuestions[randomIndex];
-
-    if (!randomQuestions.contains(selectedQuestion)) {
-      randomQuestions.add(selectedQuestion);
-      randomOptions.add(selectedQuestion.options);
-    }
-  }
-
-  return Map.fromIterables(randomQuestions, randomOptions);
 }
-

@@ -1,12 +1,15 @@
 import 'package:flashcards_quiz/widgets/results_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flashcards_quiz/services/user_service.dart';
 
 class ResultsScreen extends StatelessWidget {
-  const ResultsScreen(
-      {super.key,
-      required this.score,
-      required this.totalQuestions,
-      required this.whichTopic});
+  const ResultsScreen({
+    super.key,
+    required this.score,
+    required this.totalQuestions,
+    required this.whichTopic,
+  });
+
   final int score;
   final int totalQuestions;
   final String whichTopic;
@@ -14,11 +17,21 @@ class ResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const Color bgColor3 = Color(0xFF5170FD);
-    print(score);
-    print(totalQuestions);
+
     final double percentageScore = score * 100;
     final int roundedPercentageScore = percentageScore.round();
+
+    // 🔥 Update user cumulative score once
+    Future.microtask(() async {
+      try {
+        await UserService().addScore(roundedPercentageScore);
+      } catch (e) {
+        print("Error updating total score: $e");
+      }
+    });
+
     const Color cardColor = Color(0xFF4993FA);
+
     return WillPopScope(
       onWillPop: () {
         Navigator.popUntil(context, (route) => route.isFirst);
@@ -34,10 +47,7 @@ class ResultsScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.popUntil(context, (route) => route.isFirst);
               },
-              icon: const Icon(
-                Icons.close,
-                color: Colors.white,
-              ),
+              icon: const Icon(Icons.close, color: Colors.white),
             ),
           ],
         ),
@@ -51,12 +61,11 @@ class ResultsScreen extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: "Tus resultados ",
-                      style:
-                          Theme.of(context).textTheme.headlineSmall!.copyWith(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w400,
-                              ),
+                      style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w400,
+                          ),
                     ),
                   ],
                 ),
@@ -73,11 +82,10 @@ class ResultsScreen extends StatelessWidget {
                 ),
               ),
               ResultsCard(
-                  roundedPercentageScore: roundedPercentageScore,
-                  bgColor3: bgColor3),
-              const SizedBox(
-                height: 25,
+                roundedPercentageScore: roundedPercentageScore,
+                bgColor3: bgColor3,
               ),
+              const SizedBox(height: 25),
               ElevatedButton(
                 style: ButtonStyle(
                   backgroundColor: MaterialStateProperty.all(cardColor),
